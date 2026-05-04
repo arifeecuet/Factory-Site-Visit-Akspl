@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Site Visit Employee</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --text: #f0f4ff;
+    --text2: #7a8ba8;
+    --accent: #3b82f6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Load Screen ── */
+  .load-screen {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  .load-hero {
+    background: linear-gradient(160deg, #0f172a 0%, #1e3a5f 100%);
+    padding: 60px 28px 50px;
+    flex: 0;
+  }
+  .load-hero h1 { font-size: 36px; font-weight: 900; letter-spacing: -1px; }
+  .load-hero p { font-size: 15px; color: #64748b; margin-top: 5px; }
+  .load-body {
+    background: #f8fafc; color: #0f172a;
+    flex: 1; border-radius: 24px 24px 0 0;
+    padding: 28px; margin-top: -20px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .load-steps { font-size: 15px; color: #475569; line-height: 2; }
+  .load-steps span { display: block; }
+  .load-btn {
+    background: #0f172a; color: #fff;
+    border: none; border-radius: 14px;
+    padding: 17px; font-size: 15px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+    transition: opacity 0.2s;
+  }
+  .load-btn:active { opacity: 0.85; }
+
+  /* ── Visit Screen ── */
+  .visit-screen { display: none; flex-direction: column; min-height: 100vh; }
+  .visit-screen.show { display: flex; }
+
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    padding: 16px 16px 14px;
+    position: sticky; top: 0; z-index: 10;
+    border-bottom: 1px solid var(--border);
+  }
+  .back-btn {
+    font-size: 12px; color: #64748b;
+    background: none; border: none; cursor: pointer;
+    color: #64748b; font-family: inherit; padding: 0;
+    margin-bottom: 6px; display: block;
+  }
+  .header h2 { font-size: 17px; font-weight: 800; }
+  .header-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .progress-bar { height: 4px; background: #1e293b; border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.4s; }
+  .gps-status { font-size: 11px; margin-top: 6px; }
+  .gps-on { color: var(--green); }
+  .gps-off { color: var(--orange); }
+
+  .loc-list { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  .loc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+  .loc-card.done { border-left-color: var(--green); opacity: 0.9; }
+  .loc-card-body { padding: 14px; }
+  .loc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .loc-stop { font-size: 10px; color: var(--text2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+  .loc-name { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .loc-coords-small { font-size: 11px; color: var(--text2); margin-top: 3px; font-family: monospace; }
+
+  .badge {
+    padding: 4px 10px; border-radius: 99px;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .badge-done { background: #052e16; color: #4ade80; }
+  .badge-pend { background: var(--surface2); color: var(--text2); }
+
+  .done-info { margin-top: 8px; }
+  .done-time { font-size: 12px; color: var(--green); font-weight: 700; }
+  .done-obs { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .done-photo { width: 80px; height: 60px; border-radius: 6px; object-fit: cover; margin-top: 6px; }
+
+  .loc-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+
+  .dist-pill {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--surface2); border-radius: 99px;
+    padding: 5px 10px; flex: 1;
+  }
+  .dist-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text2); flex-shrink: 0; }
+  .dist-in .dist-dot { background: var(--green); }
+  .dist-text { font-size: 12px; font-weight: 600; color: var(--text2); }
+  .dist-in .dist-text { color: var(--green); }
+  .dist-in { background: #052e16; border: 1px solid #166534; }
+
+  .confirm-btn {
+    background: #1e293b; color: var(--text);
+    border: none; border-radius: 9px;
+    padding: 10px 16px; font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  .confirm-btn.active { background: var(--accent); color: #fff; }
+  .confirm-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .footer {
+    padding: 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .all-done-text { text-align: center; color: var(--green); font-weight: 800; font-size: 14px; }
+  .export-btn {
+    background: var(--green); color: #fff;
+    border: none; border-radius: 12px;
+    padding: 16px; font-size: 14px; font-weight: 800;
+    cursor: pointer; width: 100%; font-family: inherit;
+  }
+  .export-btn.partial { background: #334155; }
+  .export-btn:disabled { opacity: 0.4; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 50; display: none;
+    align-items: flex-end;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #f8fafc; color: #0f172a;
+    border-radius: 22px 22px 0 0;
+    padding: 24px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .modal-title { font-size: 18px; font-weight: 800; }
+  .modal-coords { font-size: 12px; color: #64748b; font-family: monospace; }
+  .modal-dist { font-size: 12px; color: #0284c7; font-weight: 600; margin-top: 2px; }
+  .field-label { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; }
+  .obs-input {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 10px; padding: 13px;
+    font-size: 15px; color: #0f172a;
+    width: 100%; min-height: 100px;
+    font-family: inherit; outline: none; resize: none;
+  }
+  .photo-btn {
+    background: #eff6ff; border: 1px solid #bae6fd;
+    border-radius: 10px; padding: 14px;
+    font-size: 14px; font-weight: 700; color: #0284c7;
+    cursor: pointer; width: 100%; font-family: inherit;
+  }
+  .photo-preview { width: 100%; border-radius: 10px; max-height: 200px; object-fit: cover; }
+  .modal-btns { display: flex; gap: 10px; }
+  .cancel-btn {
+    flex: 1; padding: 14px; border-radius: 10px;
+    background: #f1f5f9; border: none;
+    font-weight: 700; color: #64748b;
+    cursor: pointer; font-family: inherit; font-size: 14px;
+  }
+  .save-btn {
+    flex: 2; padding: 14px; border-radius: 10px;
+    background: var(--green); border: none;
+    font-weight: 800; color: #fff;
+    cursor: pointer; font-family: inherit; font-size: 14px;
+  }
+  .save-btn:disabled { background: #cbd5e1; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 20px;
+    font-size: 13px; font-weight: 600; color: var(--text);
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; white-space: nowrap; z-index: 200;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- LOAD SCREEN -->
+<div class="load-screen" id="loadScreen">
+  <div class="load-hero">
+    <h1>Site Visit</h1>
+    <p>Employee App</p>
+  </div>
+  <div class="load-body">
+    <div class="load-steps">
+      <span>1️⃣ Receive location file from admin via WhatsApp</span>
+      <span>2️⃣ Save the file to your phone</span>
+      <span>3️⃣ Tap below to load it</span>
+      <span>4️⃣ Walk to each location and confirm</span>
+    </div>
+    <button class="load-btn" onclick="document.getElementById('fileInput').click()">
+      📂 Load Locations File
+    </button>
+    <input type="file" id="fileInput" accept=".json,application/json" style="display:none" onchange="loadFile(event)">
+  </div>
+</div>
+
+<!-- VISIT SCREEN -->
+<div class="visit-screen" id="visitScreen">
+  <div class="header">
+    <button class="back-btn" onclick="goBack()">← Load new file</button>
+    <h2 id="projectTitle">Project</h2>
+    <div class="header-sub" id="visitCount">0 of 0 confirmed</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="gps-status" id="gpsStatus"><span class="gps-off">⟳ Acquiring GPS…</span></div>
+  </div>
+
+  <div class="loc-list" id="locList"></div>
+
+  <div class="footer">
+    <div class="all-done-text" id="allDoneText" style="display:none">✓ All locations visited!</div>
+    <button class="export-btn" id="exportBtn" onclick="exportReport()" disabled>
+      📤 Send Report (XML + PDF)
+    </button>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-coords" id="modalCoords"></div>
+      <div class="modal-dist" id="modalDist"></div>
+    </div>
+    <div>
+      <div class="field-label">Observation *</div>
+      <textarea class="obs-input" id="obsInput" placeholder="Describe what you observe at this location…"></textarea>
+    </div>
+    <div>
+      <div class="field-label">Photo</div>
+      <button class="photo-btn" onclick="takePhoto()">📷 Take Photo</button>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="photoSelected(event)">
+      <img class="photo-preview" id="photoPreview" style="display:none;margin-top:10px;">
+    </div>
+    <div class="modal-btns">
+      <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+      <button class="save-btn" id="saveBtn" onclick="saveVisit()">✓ Confirm Visit</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let project = null;
+let visits = {};        // { [locId]: { obs, photoDataUrl, visitedAt, lat, lng } }
+let userLoc = null;
+let watchId = null;
+let activeLocId = null;
+const RADIUS = 50;      // meters — must be within this to confirm
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function distM(lat1, lon1, lat2, lon2) {
+  const R = 6371000, r = Math.PI / 180;
+  const dL = (lat2 - lat1) * r, dO = (lon2 - lon1) * r;
+  const a = Math.sin(dL/2)**2 + Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dO/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function fmtTime(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+}
+
+function showToast(msg, duration = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ── Load File ─────────────────────────────────────────────────────────────────
+
+function loadFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data.locations) || data.locations.length === 0)
+        throw new Error('No locations found in file.');
+      project = data;
+      visits = {};
+      startVisitScreen();
+    } catch (err) {
+      alert('Failed to load file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function goBack() {
+  if (!confirm('Go back? Your current visit progress will be lost.')) return;
+  stopGPS();
+  document.getElementById('loadScreen').style.display = 'flex';
+  document.getElementById('visitScreen').classList.remove('show');
+  document.getElementById('fileInput').value = '';
+  project = null; visits = {};
+}
+
+// ── GPS ───────────────────────────────────────────────────────────────────────
+
+function startGPS() {
+  if (!navigator.geolocation) return;
+  watchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      document.getElementById('gpsStatus').innerHTML = '<span class="gps-on">● GPS active</span>';
+      renderList();
+    },
+    () => {
+      document.getElementById('gpsStatus').innerHTML = '<span class="gps-off">⚠ GPS unavailable</span>';
+    },
+    { enableHighAccuracy: true, maximumAge: 5000 }
+  );
+}
+
+function stopGPS() {
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null;
+}
+
+// ── Visit Screen ──────────────────────────────────────────────────────────────
+
+function startVisitScreen() {
+  document.getElementById('loadScreen').style.display = 'none';
+  document.getElementById('visitScreen').classList.add('show');
+  document.getElementById('projectTitle').textContent = project.project;
+  startGPS();
+  renderList();
+}
+
+function renderList() {
+  if (!project) return;
+  const total = project.locations.length;
+  const done  = Object.keys(visits).length;
+
+  document.getElementById('visitCount').textContent = done + ' of ' + total + ' confirmed';
+  document.getElementById('progressFill').style.width = (total > 0 ? (done/total)*100 : 0) + '%';
+  document.getElementById('allDoneText').style.display = done === total && total > 0 ? 'block' : 'none';
+  document.getElementById('exportBtn').disabled = done === 0;
+  document.getElementById('exportBtn').className = 'export-btn' + (done < total && done > 0 ? ' partial' : '');
+  document.getElementById('exportBtn').textContent = done === total
+    ? '📤 Send Report (XML + PDF)'
+    : '📤 Send Partial Report (' + done + '/' + total + ')';
+
+  const list = document.getElementById('locList');
+  list.innerHTML = project.locations.map((loc, i) => {
+    const v = visits[loc.id];
+    const radius = loc.radius || RADIUS;
+    const dist = userLoc ? Math.round(distM(userLoc.lat, userLoc.lng, loc.lat, loc.lng)) : null;
+    const inZone = dist !== null && dist <= radius;
+
+    if (v) {
+      return `
+        <div class="loc-card done">
+          <div class="loc-card-body">
+            <div class="loc-top">
+              <div>
+                <div class="loc-stop">Stop ${i+1}</div>
+                <div class="loc-name">${loc.name}</div>
+                <div class="loc-coords-small">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</div>
+              </div>
+              <div class="badge badge-done">✓ Done</div>
+            </div>
+            <div class="done-info">
+              <div class="done-time">Confirmed at ${fmtTime(v.visitedAt)}</div>
+              <div class="done-obs">${v.obs}</div>
+              ${v.photoDataUrl ? `<img class="done-photo" src="${v.photoDataUrl}">` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="loc-card">
+        <div class="loc-card-body">
+          <div class="loc-top">
+            <div>
+              <div class="loc-stop">Stop ${i+1}</div>
+              <div class="loc-name">${loc.name}</div>
+              <div class="loc-coords-small">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</div>
+            </div>
+            <div class="badge badge-pend">Pending</div>
+          </div>
+          <div class="loc-footer">
+            <div class="dist-pill ${inZone ? 'dist-in' : ''}">
+              <div class="dist-dot"></div>
+              <div class="dist-text">
+                ${dist !== null ? (inZone ? dist+'m — in zone ✓' : dist+'m away') : 'Getting GPS…'}
+              </div>
+            </div>
+            <button class="confirm-btn ${inZone ? 'active' : ''}"
+              ${inZone ? '' : 'disabled'}
+              onclick="openModal('${loc.id}')">
+              Confirm Visit
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+
+function openModal(locId) {
+  activeLocId = locId;
+  const loc = project.locations.find(l => l.id === locId);
+  document.getElementById('modalTitle').textContent = loc.name;
+  document.getElementById('modalCoords').textContent = loc.lat.toFixed(6) + ', ' + loc.lng.toFixed(6);
+  document.getElementById('modalDist').textContent = userLoc
+    ? 'Your distance: ' + Math.round(distM(userLoc.lat, userLoc.lng, loc.lat, loc.lng)) + 'm'
+    : '';
+  document.getElementById('obsInput').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('photoPreview').src = '';
+  document.getElementById('photoInput').value = '';
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+  activeLocId = null;
+}
+
+function takePhoto() {
+  document.getElementById('photoInput').click();
+}
+
+function photoSelected(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    document.getElementById('photoPreview').src = ev.target.result;
+    document.getElementById('photoPreview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveVisit() {
+  const obs = document.getElementById('obsInput').value.trim();
+  if (!obs) { showToast('⚠ Write an observation first.'); return; }
+
+  const photoDataUrl = document.getElementById('photoPreview').src || null;
+
+  visits[activeLocId] = {
+    obs: obs,
+    photoDataUrl: photoDataUrl && photoDataUrl.startsWith('data:') ? photoDataUrl : null,
+    visitedAt: new Date().toISOString(),
+    lat: userLoc ? userLoc.lat : null,
+    lng: userLoc ? userLoc.lng : null,
+  };
+
+  closeModal();
+  renderList();
+  showToast('✓ Visit confirmed!');
+}
+
+// ── Export ────────────────────────────────────────────────────────────────────
+
+function buildXML() {
+  const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const rows = project.locations.map(loc => {
+    const v = visits[loc.id];
+    return `
+  <location>
+    <name>${esc(loc.name)}</name>
+    <target_lat>${loc.lat}</target_lat>
+    <target_lng>${loc.lng}</target_lng>
+    <visited>${v ? 'true' : 'false'}</visited>
+    <visited_at>${esc(v ? v.visitedAt : '')}</visited_at>
+    <actual_lat>${v && v.lat ? v.lat : ''}</actual_lat>
+    <actual_lng>${v && v.lng ? v.lng : ''}</actual_lng>
+    <observation>${esc(v ? v.obs : '')}</observation>
+    <photo>${v && v.photoDataUrl ? 'attached' : 'none'}</photo>
+  </location>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<visit_report>
+  <project>${esc(project.project)}</project>
+  <report_date>${fmtDate(new Date().toISOString())}</report_date>
+  <submitted_at>${new Date().toISOString()}</submitted_at>
+  <total>${project.locations.length}</total>
+  <visited>${Object.keys(visits).length}</visited>
+  <locations>${rows}
+  </locations>
+</visit_report>`;
+}
+
+function buildPrintHTML() {
+  const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const rows = project.locations.map((loc, i) => {
+    const v = visits[loc.id];
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${esc(loc.name)}</strong></td>
+      <td style="color:${v?'#16a34a':'#dc2626'};font-weight:700;">${v?'✓ VISITED':'✗ NOT VISITED'}</td>
+      <td>${fmtTime(v ? v.visitedAt : null)}</td>
+      <td>${esc(v ? v.obs : '—')}</td>
+      <td>${v && v.photoDataUrl ? `<img src="${v.photoDataUrl}" style="max-width:80px;border-radius:4px;">` : '—'}</td>
+    </tr>`;
+  }).join('');
+
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<style>
+  body{font-family:sans-serif;padding:20px;color:#0f172a;}
+  h1{font-size:20px;margin-bottom:4px;}
+  p{color:#64748b;font-size:13px;margin:3px 0;}
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px;}
+  th{background:#0f172a;color:#fff;padding:8px;text-align:left;}
+  td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:top;}
+  tr:nth-child(even) td{background:#f8fafc;}
+</style></head><body>
+<h1>${esc(project.project)}</h1>
+<p>Report Date: ${fmtDate(new Date().toISOString())}</p>
+<p>Visited: <strong>${Object.keys(visits).length} / ${project.locations.length}</strong> locations</p>
+<table>
+  <thead><tr><th>#</th><th>Location</th><th>Status</th><th>Time</th><th>Observation</th><th>Photo</th></tr></thead>
+  <tbody>${rows}</tbody>
+</table>
+</body></html>`;
+}
+
+function exportReport() {
+  const slug = project.project.replace(/\s+/g, '_');
+
+  // Download XML
+  const xmlBlob = new Blob([buildXML()], { type: 'application/xml' });
+  const xmlUrl = URL.createObjectURL(xmlBlob);
+  const a1 = document.createElement('a');
+  a1.href = xmlUrl; a1.download = slug + '_report.xml'; a1.click();
+  URL.revokeObjectURL(xmlUrl);
+
+  // Open PDF print view
+  setTimeout(() => {
+    const win = window.open('', '_blank');
+    win.document.write(buildPrintHTML());
+    win.document.close();
+    setTimeout(() => { win.print(); }, 500);
+  }, 800);
+
+  showToast('✓ XML downloaded! PDF print dialog opening…', 3500);
+}
+</script>
+</body>
+</html>
